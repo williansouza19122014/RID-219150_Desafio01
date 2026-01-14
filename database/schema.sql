@@ -1,0 +1,60 @@
+﻿CREATE TABLE IF NOT EXISTS clientes (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nome_cliente VARCHAR(140) NOT NULL,
+  email_cliente VARCHAR(180) UNIQUE NOT NULL,
+  telefone VARCHAR(40),
+  cpf VARCHAR(14) UNIQUE,
+  endereco VARCHAR(255),
+  data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS produtos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  nome_produto VARCHAR(180) NOT NULL,
+  descricao_produto TEXT,
+  preco_unitario DECIMAL(10,2) NOT NULL DEFAULT 0,
+  categoria VARCHAR(120),
+  sku VARCHAR(80) UNIQUE,
+  ativo BOOLEAN DEFAULT TRUE,
+  data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS estoque (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  produto_id INT UNSIGNED NOT NULL,
+  quantidade_disponivel INT UNSIGNED NOT NULL DEFAULT 0,
+  localizacao VARCHAR(120),
+  ultima_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_estoque_produto FOREIGN KEY (produto_id) REFERENCES produtos(id) ON DELETE CASCADE,
+  UNIQUE KEY uk_estoque_produto (produto_id)
+);
+
+CREATE TABLE IF NOT EXISTS pedidos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  cliente_id INT UNSIGNED,
+  data_pedido DATETIME DEFAULT CURRENT_TIMESTAMP,
+  status VARCHAR(60) DEFAULT 'processando',
+  forma_pagamento VARCHAR(60) DEFAULT 'boleto',
+  total_pedido DECIMAL(12,2) DEFAULT 0,
+  observacoes TEXT,
+  CONSTRAINT fk_pedido_cliente FOREIGN KEY (cliente_id) REFERENCES clientes(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS vendas (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  pedido_id INT UNSIGNED NOT NULL,
+  data_venda DATETIME DEFAULT CURRENT_TIMESTAMP,
+  desconto DECIMAL(10,2) DEFAULT 0,
+  total_venda DECIMAL(12,2) NOT NULL,
+  CONSTRAINT fk_venda_pedido FOREIGN KEY (pedido_id) REFERENCES pedidos(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS vendas_produtos (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  venda_id INT UNSIGNED NOT NULL,
+  produto_id INT UNSIGNED NOT NULL,
+  quantidade INT UNSIGNED NOT NULL,
+  preco_unitario DECIMAL(10,2) NOT NULL,
+  CONSTRAINT fk_venda_produto FOREIGN KEY (venda_id) REFERENCES vendas(id) ON DELETE CASCADE,
+  CONSTRAINT fk_produto_venda FOREIGN KEY (produto_id) REFERENCES produtos(id) ON DELETE RESTRICT
+);
